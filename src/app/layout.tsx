@@ -1,3 +1,4 @@
+import { SpeedInsights } from "@vercel/speed-insights/next"
 import type { Metadata } from "next";
 import { Fraunces, Great_Vibes, Nunito_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
