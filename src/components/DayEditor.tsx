@@ -424,7 +424,7 @@ export function DayEditor({ token, day, initial, recipientName, opensOn, onRefre
               onChange={(event) => setText(event.target.value)}
               maxLength={2200}
               rows={5}
-              className="input-soft resize-y leading-7"
+              className="input-soft resize-y leading-7 text-[#542333]"
               placeholder="Scrivi qualcosa che la faccia sorridere…"
             />
           </Section>

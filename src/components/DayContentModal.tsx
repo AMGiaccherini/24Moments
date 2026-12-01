@@ -109,7 +109,7 @@ export function DayContentModal({ day, recipientName, content, onClose }: Props)
             <Heart className="mx-auto h-6 w-6 fill-[#d99a9b] text-[#d99a9b]" />
             {content.message && <p className="text-lg leading-8 text-[#542333]">{content.message}</p>}
             {content.text && (
-              <div className="text-left">
+              <div className="text-left text-[#542333]">
                 {content.text.split("\n").map((line, index) => <p key={index}>{line || "\u00a0"}</p>)}
               </div>
             )}
