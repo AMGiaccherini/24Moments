@@ -16,6 +16,8 @@ exception when duplicate_object then null; end $$;
 create table if not exists public.calendars (
   id uuid primary key default gen_random_uuid(),
   editor_token_hash text not null unique,
+  -- Token editor cifrato: consente il recupero senza cambiarlo.
+  editor_token_enc text,
   viewer_token_hash text not null unique,
   -- Link destinataria cifrato: serve al creatore per condividerlo ancora in seguito.
   viewer_token_enc text not null,
@@ -31,6 +33,7 @@ create table if not exists public.calendars (
 
 -- I calendari creati prima dell'aggiunta dell'email restano validi.
 alter table public.calendars add column if not exists editor_email text;
+alter table public.calendars add column if not exists editor_token_enc text;
 
 create table if not exists public.day_contents (
   calendar_id uuid not null references public.calendars(id) on delete cascade,

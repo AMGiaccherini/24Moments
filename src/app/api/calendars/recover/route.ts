@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { apiError, rateLimitError, readJson } from "@/lib/server/api";
 import { admin } from "@/lib/server/supabaseAdmin";
 import { generateToken, hashToken } from "@/lib/tokens";
+import { encryptToken, decryptToken } from "@/lib/tokenCrypto";
 import type { Cover } from "@/lib/types";
 import { validateEmail } from "@/lib/validation";
 import { rateLimit } from "@/lib/server/rateLimit";
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
   try {
     const { data, error } = await admin()
       .from("calendars")
-      .select("id,recipient_name,cover,year,editor_email")
+      .select("id,recipient_name,cover,year,editor_email,editor_token_enc")
       .ilike("editor_email", email.value);
     if (error) throw error;
     const matches = (data ?? []).filter(
@@ -30,12 +31,21 @@ export async function POST(request: Request) {
 
     const calendars = await Promise.all(
       matches.map(async (calendar) => {
-        const editorToken = generateToken();
-        const { error: updateError } = await admin()
-          .from("calendars")
-          .update({ editor_token_hash: hashToken(editorToken) })
-          .eq("id", calendar.id);
-        if (updateError) throw updateError;
+        let editorToken: string;
+        if (calendar.editor_token_enc) {
+          editorToken = decryptToken(calendar.editor_token_enc as string);
+        } else {
+          // Migrazione compatibile: i calendari vecchi ricevono un token stabile al primo recupero.
+          editorToken = generateToken();
+          const { error: updateError } = await admin()
+            .from("calendars")
+            .update({
+              editor_token_hash: hashToken(editorToken),
+              editor_token_enc: encryptToken(editorToken),
+            })
+            .eq("id", calendar.id);
+          if (updateError) throw updateError;
+        }
         return {
           recipientName: calendar.recipient_name as string,
           cover: calendar.cover as Cover,

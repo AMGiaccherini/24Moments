@@ -211,22 +211,29 @@ export function EditorView({ token }: { token: string }) {
             opensOn={openingLabel(data.calendar.year, active.day)}
             onRefresh={refreshDay}
           />
-          <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">
             <button
               type="button"
-              className="btn-outline"
+              className="btn-outline min-w-0 w-full whitespace-nowrap px-2 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs"
               disabled={!previous?.editable}
               onClick={() => previous && setActiveDay(previous.day)}
             >
-              ← Precedente
+              ← <span className="hidden sm:inline">Precedente</span><span className="sm:hidden">Prec.</span>
+            </button>
+            <button
+              type="submit"
+              form="day-editor-form"
+              className="btn-primary min-w-0 whitespace-nowrap px-3 py-1.5 text-xs sm:py-2"
+            >
+              Salva
             </button>
             <button
               type="button"
-              className="btn-outline"
+              className="btn-outline min-w-0 w-full whitespace-nowrap px-2 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs"
               disabled={!next?.editable}
               onClick={() => next && setActiveDay(next.day)}
             >
-              Porta successiva →
+              <span className="hidden sm:inline">Porta successiva →</span><span className="sm:hidden">Succ. →</span>
             </button>
           </div>
         </>

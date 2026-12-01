@@ -8,6 +8,7 @@ export interface Database {
         Row: {
           id: string;
           editor_token_hash: string;
+          editor_token_enc: string | null;
           viewer_token_hash: string;
           viewer_token_enc: string;
           recipient_name: string;
@@ -21,6 +22,7 @@ export interface Database {
         Insert: {
           id?: string;
           editor_token_hash: string;
+          editor_token_enc?: string;
           viewer_token_hash: string;
           viewer_token_enc: string;
           recipient_name: string;
@@ -33,6 +35,7 @@ export interface Database {
         };
         Update: {
           editor_token_hash?: string;
+          editor_token_enc?: string;
           cover?: Cover;
           recipient_name?: string;
           creator_name?: string;

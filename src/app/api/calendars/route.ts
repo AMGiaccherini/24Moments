@@ -31,6 +31,7 @@ export async function POST(request: Request) {
   try {
     const { error } = await admin().from("calendars").insert({
       editor_token_hash: hashToken(editorToken),
+      editor_token_enc: encryptToken(editorToken),
       viewer_token_hash: hashToken(viewerToken),
       viewer_token_enc: encryptToken(viewerToken),
       recipient_name: recipient.value,

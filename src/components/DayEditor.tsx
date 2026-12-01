@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Gift, ImagePlus, Link2, Mic, Trash2, Video } from "lucide-react";
 import { apiFetch } from "@/lib/clientApi";
 import { browserClient } from "@/lib/supabaseBrowser";
-import { useAutosave, type SaveStatus } from "@/lib/useAutosave";
+import type { SaveStatus } from "@/lib/useAutosave";
 import { fileExtension } from "@/lib/validation";
 import type { EditorDay, MediaItem, MediaKind, MediaStartResponse } from "@/lib/types";
 import { RecorderControl } from "./RecorderControl";
@@ -210,10 +210,15 @@ export function DayEditor({ token, day, initial, recipientName, opensOn, onRefre
   const [busy, setBusy] = useState(false);
   const [compressing, setCompressing] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const [saveError, setSaveError] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement | null>(null);
   const videoInput = useRef<HTMLInputElement | null>(null);
 
-  async function patch(payload: Record<string, unknown>): Promise<{ ok: boolean; error?: string }> {
+  async function patch(
+    payload: Record<string, unknown>,
+    refresh = false,
+  ): Promise<{ ok: boolean; error?: string }> {
     try {
       const result = await apiFetch<{ errors?: Record<string, string> }>(
         `/api/editor/${token}/days/${day}`,
@@ -225,16 +230,29 @@ export function DayEditor({ token, day, initial, recipientName, opensOn, onRefre
       );
       const messages = Object.values(result.errors ?? {});
       if (messages.length) return { ok: false, error: messages.join(" ") };
-      await onRefresh(day).catch(() => undefined);
+      if (refresh) await onRefresh(day).catch(() => undefined);
       return { ok: true };
     } catch (cause) {
       return { ok: false, error: cause instanceof Error ? cause.message : "Errore" };
     }
   }
 
-  const textSave = useAutosave(text, (value) => patch({ text: value }));
-  const giftSave = useAutosave(gift, (value) => patch({ gift: value }));
-  const linkSave = useAutosave(link, (value) => patch({ link: value }));
+  async function saveFields() {
+    setSaveStatus("saving");
+    setSaveError(null);
+    const results = await Promise.all([
+      patch({ text }),
+      patch({ gift }),
+      patch({ link }),
+    ]);
+    const failed = results.find((result) => !result.ok);
+    if (failed) {
+      setSaveStatus("error");
+      setSaveError(failed.error ?? "Salvataggio non riuscito");
+      return;
+    }
+    setSaveStatus("saved");
+  }
 
   const photos = media.filter((item) => item.kind === "photo");
   const audio = media.find((item) => item.kind === "audio") ?? null;
@@ -338,7 +356,8 @@ export function DayEditor({ token, day, initial, recipientName, opensOn, onRefre
 
   return (
     <motion.section
-      id="editor-card"
+      id="day-editor-form"
+      onSubmit={(event) => { event.preventDefault(); void saveFields(); }}
       className="paper-panel mt-8 w-full scroll-mt-6 rounded-[2rem] p-6"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
@@ -418,7 +437,7 @@ export function DayEditor({ token, day, initial, recipientName, opensOn, onRefre
           </Section>
           )}
 
-          <Section id="editor-testo" title="Testo" hint="Massimo 2000 caratteri" status={textSave.status} error={textSave.error}>
+          <Section id="editor-testo" title="Testo" hint="Massimo 2000 caratteri" status={saveStatus} error={saveError}>
             <textarea
               value={text}
               onChange={(event) => setText(event.target.value)}
@@ -479,8 +498,8 @@ export function DayEditor({ token, day, initial, recipientName, opensOn, onRefre
             id="editor-buono"
             title="Buono regalo"
             hint="Massimo 1 · scegli un'idea o scrivi la tua"
-            status={giftSave.status}
-            error={giftSave.error}
+            status={saveStatus}
+            error={saveError}
           >
             <div className="grid grid-cols-2 gap-2">
               {GIFT_PRESETS.map((preset) => (
@@ -511,7 +530,7 @@ export function DayEditor({ token, day, initial, recipientName, opensOn, onRefre
           )}
 
           {openSections.link && (
-          <Section id="editor-link" title="Link" hint="Massimo 1" status={linkSave.status} error={linkSave.error}>
+          <Section id="editor-link" title="Link" hint="Massimo 1" status={saveStatus} error={saveError}>
             <div className="grid gap-3">
               <input className="input-soft" value={link.url} maxLength={500} placeholder="https://…" onChange={(event) => setLink((value) => ({ ...value, url: event.target.value }))} />
               <input className="input-soft" value={link.label} maxLength={80} placeholder="Apri" onChange={(event) => setLink((value) => ({ ...value, label: event.target.value }))} />
