@@ -91,6 +91,9 @@ export function DayContentModal({ day, recipientName, content, onClose }: Props)
           <section className="rounded-2xl border border-[#d8b98d] bg-gradient-to-br from-[#fff8ec] to-[#f6e6d4] p-6 text-center">
             <Gift className="mx-auto h-6 w-6 fill-[#a8766d] text-[#a8766d]" />
             <h3 className="mt-3 text-xl text-[#542333]">Buono per</h3>
+            <p className="mt-2 text-xs font-bold uppercase tracking-[.12em] text-[#a8766d]">
+              Valido una sola volta · Non scade
+            </p>
             {content.gift?.title && <p className="mt-2 text-lg text-[#7a3247]">{content.gift.title}</p>}
             {content.gift?.code && <p className="mt-2 break-all font-mono text-sm text-[#7a3247]">{content.gift.code}</p>}
             {content.gift?.note && <p className="mt-2 text-sm leading-6 text-[#806b69]">{content.gift.note}</p>}
