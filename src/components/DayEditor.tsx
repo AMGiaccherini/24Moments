@@ -17,6 +17,7 @@ interface Props {
   recipientName: string;
   opensOn: string;
   onRefresh: (day: number) => Promise<EditorDay | null>;
+  onContentChange: (day: number, content: Pick<EditorDay, "text" | "gift" | "link">) => void;
 }
 
 interface MediaDraft {
@@ -192,7 +193,15 @@ function Section({
   );
 }
 
-export function DayEditor({ token, day, initial, recipientName, opensOn, onRefresh }: Props) {
+export function DayEditor({
+  token,
+  day,
+  initial,
+  recipientName,
+  opensOn,
+  onRefresh,
+  onContentChange,
+}: Props) {
   const [text, setText] = useState(initial.text ?? "");
   const [gift, setGift] = useState({ title: initial.gift?.title ?? "" });
   const [link, setLink] = useState({
@@ -251,6 +260,7 @@ export function DayEditor({ token, day, initial, recipientName, opensOn, onRefre
       setSaveError(failed.error ?? "Salvataggio non riuscito");
       return;
     }
+    onContentChange(day, { text, gift, link });
     setSaveStatus("saved");
   }
 
@@ -355,7 +365,7 @@ export function DayEditor({ token, day, initial, recipientName, opensOn, onRefre
   }
 
   return (
-    <motion.section
+    <motion.form
       id="day-editor-form"
       onSubmit={(event) => { event.preventDefault(); void saveFields(); }}
       className="paper-panel mt-8 w-full scroll-mt-6 rounded-[2rem] p-6"
@@ -538,6 +548,6 @@ export function DayEditor({ token, day, initial, recipientName, opensOn, onRefre
           </Section>
           )}
         </div>
-    </motion.section>
+    </motion.form>
   );
 }

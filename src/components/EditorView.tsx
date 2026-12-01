@@ -54,6 +54,22 @@ export function EditorView({ token }: { token: string }) {
     return payload.days.find((item) => item.day === day) ?? null;
   }
 
+  function updateDayContent(
+    day: number,
+    content: Pick<EditorDay, "text" | "gift" | "link">,
+  ) {
+    setData((current) =>
+      current
+        ? {
+            ...current,
+            days: current.days.map((item) =>
+              item.day === day ? { ...item, ...content } : item,
+            ),
+          }
+        : current,
+    );
+  }
+
   async function copyViewerLink() {
     if (!data) return;
     try {
@@ -210,6 +226,7 @@ export function EditorView({ token }: { token: string }) {
             recipientName={data.calendar.recipientName}
             opensOn={openingLabel(data.calendar.year, active.day)}
             onRefresh={refreshDay}
+            onContentChange={updateDayContent}
           />
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">
             <button
