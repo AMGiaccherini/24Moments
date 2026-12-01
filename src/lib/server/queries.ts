@@ -86,12 +86,14 @@ export async function fetchDayRows(calendarId: string): Promise<DayRow[]> {
   return (data ?? []) as DayRow[];
 }
 
-export async function fetchUploadedMedia(calendarId: string): Promise<RawMedia[]> {
-  const { data, error } = await admin()
+export async function fetchUploadedMedia(calendarId: string, day?: number): Promise<RawMedia[]> {
+  let query = admin()
     .from("media")
     .select("id,day,kind,storage_path,content_type,size_bytes,created_at")
     .eq("calendar_id", calendarId)
     .eq("uploaded", true);
+  if (day !== undefined) query = query.eq("day", day);
+  const { data, error } = await query;
   check(error);
   return (data ?? []) as RawMedia[];
 }

@@ -33,7 +33,7 @@ export async function POST(_request: Request, { params }: Context) {
 
     const [contents, uploaded] = await Promise.all([
       fetchDayRows(calendar.id),
-      fetchUploadedMedia(calendar.id),
+      fetchUploadedMedia(calendar.id, day),
     ]);
     const signed = await signMedia(uploaded);
     const row = contents.find((item) => item.day === day);

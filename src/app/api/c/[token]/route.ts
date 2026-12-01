@@ -18,7 +18,7 @@ interface Context {
   params: Promise<{ token: string }>;
 }
 
-export async function GET(_request: Request, { params }: Context) {
+export async function GET(request: Request, { params }: Context) {
   const token = parseTokenParam((await params).token);
   if (!token) return apiError("Link non valido", 401);
 
@@ -34,6 +34,27 @@ export async function GET(_request: Request, { params }: Context) {
 
     const opened = new Map((data ?? []).map((row) => [row.day as number, row.opened_at as string]));
     const today = romeToday();
+    const calendarMeta = {
+      recipientName: calendar.recipientName,
+      creatorName: calendar.creatorName,
+      cover: calendar.cover,
+      year: calendar.year,
+    };
+
+    if (new URL(request.url).searchParams.get("summary") === "1") {
+      return NextResponse.json({
+        calendar: calendarMeta,
+        days: Array.from({ length: 24 }, (_, index) => {
+          const day = index + 1;
+          return {
+            day,
+            opened: opened.has(day),
+            openedAt: opened.get(day) ?? null,
+            canOpen: canViewerOpen(calendar.year, day, today),
+          };
+        }),
+      });
+    }
 
     const [contents, uploaded] = await Promise.all([
       fetchDayRows(calendar.id),
@@ -57,12 +78,7 @@ export async function GET(_request: Request, { params }: Context) {
     }
 
     return NextResponse.json({
-      calendar: {
-        recipientName: calendar.recipientName,
-        creatorName: calendar.creatorName,
-        cover: calendar.cover,
-        year: calendar.year,
-      },
+      calendar: calendarMeta,
       days: Array.from({ length: 24 }, (_, index) => {
         const day = index + 1;
         return {

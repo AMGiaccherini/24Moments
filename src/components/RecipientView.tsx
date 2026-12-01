@@ -31,9 +31,25 @@ export function RecipientView({ token }: { token: string }) {
 
   const load = useCallback(async () => {
     try {
-      const payload = await apiFetch<ViewerPayload>(`/api/c/${token}`);
-      setData(payload);
+      const summary = await apiFetch<ViewerPayload>(`/api/c/${token}?summary=1`);
+      setData(summary);
       setError(null);
+      setLoading(false);
+
+      const payload = await apiFetch<ViewerPayload>(`/api/c/${token}`);
+      setData((current) => {
+        if (!current) return payload;
+        const currentDays = new Map(current.days.map((day) => [day.day, day]));
+        return {
+          ...payload,
+          days: payload.days.map((day) => {
+            const currentDay = currentDays.get(day.day);
+            return currentDay?.opened && !day.opened
+              ? { ...day, opened: true, openedAt: currentDay.openedAt, preview: currentDay.preview }
+              : day;
+          }),
+        };
+      });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Impossibile caricare il calendario");
     } finally {
