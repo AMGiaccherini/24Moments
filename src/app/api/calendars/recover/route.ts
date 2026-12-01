@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
-import { apiError, readJson } from "@/lib/server/api";
+import { apiError, rateLimitError, readJson } from "@/lib/server/api";
 import { admin } from "@/lib/server/supabaseAdmin";
 import { generateToken, hashToken } from "@/lib/tokens";
 import type { Cover } from "@/lib/types";
 import { validateEmail } from "@/lib/validation";
+import { rateLimit } from "@/lib/server/rateLimit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const limited = rateLimit(request, "recover", 5, 60 * 60 * 1000);
+  if (!limited.ok) return rateLimitError(limited.retryAfter);
   const body = await readJson(request);
   if (!body) return apiError("Richiesta non valida");
 
