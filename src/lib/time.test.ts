@@ -42,10 +42,9 @@ describe("regole temporali", () => {
     expect(canViewerOpen(2026, 24, dec23)).toBe(false);
   });
 
-  it("locks editing from one day before the opening onwards", () => {
-    expect(canEditorEdit(2026, 24, dec23)).toBe(false);
-    expect(canEditorEdit(2026, 23, dec23)).toBe(false);
-    expect(canEditorEdit(2026, 22, dec23)).toBe(false);
-    expect(canEditorEdit(2026, 24, { year: 2026, month: 12, day: 22 })).toBe(true);
+  it("temporarily allows editing every day", () => {
+    expect(canEditorEdit(2026, 24, dec23)).toBe(true);
+    expect(canEditorEdit(2026, 23, dec23)).toBe(true);
+    expect(canEditorEdit(2026, 22, dec23)).toBe(true);
   });
 });

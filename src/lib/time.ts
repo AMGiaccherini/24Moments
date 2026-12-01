@@ -46,11 +46,14 @@ export function canViewerOpen(
   return daysUntilAdventDay(year, day, today) <= 0;
 }
 
-/** Il creatore perde l'accesso quando manca un giorno (o meno) all'apertura. */
+/** Temporaneamente modificabile sempre; il blocco server-side verrà riattivato in seguito. */
 export function canEditorEdit(
   year: number,
   day: number,
   today: RomeDate = romeToday(),
 ): boolean {
-  return daysUntilAdventDay(year, day, today) >= 2;
+  void year;
+  void day;
+  void today;
+  return true;
 }
