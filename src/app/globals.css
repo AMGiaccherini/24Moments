@@ -489,9 +489,17 @@ button:disabled { cursor: not-allowed; }
     border-radius: inherit;
     pointer-events: none;
     background: linear-gradient(110deg, #0000 30%, #fff6 45%, #0000 60%) 0 0 / 250% 100%;
-    animation: 2.6s ease-in-out infinite shine;
+    opacity: .55;
+    animation: 4.5s ease-in-out infinite shine;
     position: absolute;
     inset: 0;
+}
+
+@media (max-width: 640px) {
+    .ready .door-leaf:before {
+        opacity: .4;
+        animation-duration: 6s;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

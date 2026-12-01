@@ -145,7 +145,10 @@ export function RecipientView({ token }: { token: string }) {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
                 className="w-full max-w-md mx-auto text-center"
-                onClick={() => { if (String(phase) === "cover") setCoverOpen(true); }}
+                onClick={() => {
+                  if (String(phase) !== "cover") return;
+                  setCoverOpen(true);
+                }}
               >
                 <motion.p
                   className="eyebrow"
@@ -160,6 +163,7 @@ export function RecipientView({ token }: { token: string }) {
                   animate={{ scale: String(phase) === "zoom" ? 5 : 1, opacity: String(phase) === "zoom" ? 0 : 1 }}
                   transition={{ duration: 0.85, ease: "easeOut", opacity: { duration: 0.85, ease: "easeIn" } }}
                   onAnimationComplete={() => {}}
+                  style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
                 >
                   <div className="relative w-72">
                     <div className={`cover-halo absolute inset-6 ${coverOpen ? "cover-halo-on" : ""}`} />
