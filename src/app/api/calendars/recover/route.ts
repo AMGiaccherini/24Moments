@@ -1,0 +1,53 @@
+import { NextResponse } from "next/server";
+import { apiError, readJson } from "@/lib/server/api";
+import { admin } from "@/lib/server/supabaseAdmin";
+import { generateToken, hashToken } from "@/lib/tokens";
+import type { Cover } from "@/lib/types";
+import { validateEmail } from "@/lib/validation";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  const body = await readJson(request);
+  if (!body) return apiError("Richiesta non valida");
+
+  const email = validateEmail(body.email);
+  if (!email.ok) return apiError(email.error, 422);
+
+  try {
+    const { data, error } = await admin()
+      .from("calendars")
+      .select("id,recipient_name,cover,year,editor_email")
+      .ilike("editor_email", email.value);
+    if (error) throw error;
+    const matches = (data ?? []).filter(
+      (calendar) => String(calendar.editor_email ?? "").toLowerCase() === email.value,
+    );
+    if (!matches.length) return apiError("Nessun calendario trovato per questa email", 404);
+
+    const calendars = await Promise.all(
+      matches.map(async (calendar) => {
+        const editorToken = generateToken();
+        const { error: updateError } = await admin()
+          .from("calendars")
+          .update({ editor_token_hash: hashToken(editorToken) })
+          .eq("id", calendar.id);
+        if (updateError) throw updateError;
+        return {
+          recipientName: calendar.recipient_name as string,
+          cover: calendar.cover as Cover,
+          year: calendar.year as number,
+          editorUrl: `/e/${editorToken}`,
+        };
+      }),
+    );
+
+    return NextResponse.json({ calendars });
+  } catch (cause) {
+    return apiError(
+      "Impossibile recuperare il calendario",
+      500,
+      cause instanceof Error ? cause.message : undefined,
+    );
+  }
+}
