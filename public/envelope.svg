@@ -29,7 +29,6 @@
   </g>
   <path d="M4 10 L160 128 L316 10 V220 Q316 226 310 226 H10 Q4 226 4 220 Z" fill="url(#paper)"></path>
   <path d="M4 226 L136 112 M316 226 L184 112" stroke="#cdb48f" stroke-width="1" opacity=".7"></path>
-  <text x="160" y="196" text-anchor="middle" class="env-name">Monny</text>
   <g class="env-flap">
     <path d="M4 10 Q4 4 10 4 H310 Q316 4 316 10 L166 132 Q160 137 154 132 Z" fill="url(#paperDark)"></path>
     <path d="M4 10 L160 132 L316 10" fill="none" stroke="#cdb48f" stroke-width="1"></path>

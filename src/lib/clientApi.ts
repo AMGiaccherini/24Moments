@@ -1,5 +1,8 @@
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init);
+  const response = await fetch(url, {
+    ...init,
+    cache: init?.cache ?? "no-store",
+  });
   const data: unknown = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message =

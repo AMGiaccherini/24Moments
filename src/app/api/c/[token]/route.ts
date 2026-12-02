@@ -53,7 +53,7 @@ export async function GET(request: Request, { params }: Context) {
             canOpen: canViewerOpen(calendar.year, day, today),
           };
         }),
-      });
+      }, { headers: { "Cache-Control": "no-store" } });
     }
 
     const [contents, uploaded] = await Promise.all([
@@ -89,7 +89,7 @@ export async function GET(request: Request, { params }: Context) {
           preview: previews.get(day),
         };
       }),
-    });
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return apiError(
       "Impossibile leggere il calendario",
