@@ -249,6 +249,8 @@ export function DayEditor({
   async function saveFields() {
     setSaveStatus("saving");
     setSaveError(null);
+    // Text fields are saved together, but without reloading the whole editor:
+    // the parent state is updated locally after all three requests succeed.
     const results = await Promise.all([
       patch({ text }),
       patch({ gift }),
@@ -279,6 +281,8 @@ export function DayEditor({
     const draft: MediaDraft = { kind, contentType: file.type || FALLBACK_MIME[kind] };
     let reservedId: string | null = null;
     try {
+      // Reserve the database row first, upload directly to storage, then mark
+      // it complete. A failed upload is removed in the catch block below.
       const start = await apiFetch<MediaStartResponse>(`/api/editor/${token}/days/${day}/media`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

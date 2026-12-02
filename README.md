@@ -1,7 +1,6 @@
-# 24Moments
+# <img src="src/app/icon.png" alt="24Moments icon" width="32" align="top"> 24Moments
 
-> **Important notice:** this project was created entirely through
-> **vibe coding** and is an unofficial copy of
+> **Important notice:** this project is an unofficial copy of
 > [tuadviento.com](https://tuadviento.com/).
 >
 > It is not the original project, is not affiliated with the original website,
@@ -99,9 +98,7 @@ schema before deployment and keep `SUPABASE_SERVICE_ROLE_KEY` secret.
 
 ## Original project and transparency
 
-This repository is an unofficial and unauthorized experimental project. It is
-published transparently to document an implementation created entirely through
-vibe coding.
+This repository is an unofficial and unauthorized experimental project.
 
 The original project is:
 

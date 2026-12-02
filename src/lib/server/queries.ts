@@ -98,6 +98,7 @@ export async function fetchUploadedMedia(calendarId: string, day?: number): Prom
   return (data ?? []) as RawMedia[];
 }
 
+/** Converts private storage paths into short-lived URLs for the current response. */
 export async function signMedia(rows: RawMedia[]): Promise<MediaItem[]> {
   const supabase = admin();
   return Promise.all(

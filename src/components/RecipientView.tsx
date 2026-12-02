@@ -31,6 +31,8 @@ export function RecipientView({ token }: { token: string }) {
 
   const load = useCallback(async () => {
     try {
+      // Load the small summary first so the cover can appear before media and
+      // content URLs finish loading on slow mobile connections.
       const summary = await apiFetch<ViewerPayload>(`/api/c/${token}?summary=1`);
       setData(summary);
       setError(null);
@@ -39,6 +41,8 @@ export function RecipientView({ token }: { token: string }) {
       const payload = await apiFetch<ViewerPayload>(`/api/c/${token}`);
       setData((current) => {
         if (!current) return payload;
+        // Keep a door opened by the user while the slower full response is
+        // replacing the summary in state.
         const currentDays = new Map(current.days.map((day) => [day.day, day]));
         return {
           ...payload,
@@ -67,17 +71,15 @@ export function RecipientView({ token }: { token: string }) {
     if (!coverReady) return;
     coverRef.current?.contentDocument?.documentElement.classList.toggle("open", coverOpen);
   }, [coverOpen, coverReady]);
-
-
   useEffect(() => {
-    if (!coverOpen || String(phase) !== "cover" || !data) return;
+    if (!coverOpen || phase !== "cover" || !data) return;
     const cover = COVERS[data.calendar.cover];
     const timer = setTimeout(() => setPhase("zoom"), cover.openMs + 100);
     return () => clearTimeout(timer);
   }, [coverOpen, phase, data]);
 
   useEffect(() => {
-    if (String(phase) !== "zoom") return;
+    if (phase !== "zoom") return;
     const timer = setTimeout(() => setPhase("calendar"), 850);
     return () => clearTimeout(timer);
   }, [phase]);
@@ -162,13 +164,13 @@ export function RecipientView({ token }: { token: string }) {
                 transition={{ duration: 0.25 }}
                 className="w-full max-w-md mx-auto text-center"
                 onClick={() => {
-                  if (String(phase) !== "cover") return;
+                  if (phase !== "cover") return;
                   setCoverOpen(true);
                 }}
               >
                 <motion.p
                   className="eyebrow"
-                  animate={{ opacity: String(phase) === "cover" ? 1 : 0 }}
+                  animate={{ opacity: phase === "cover" ? 1 : 0 }}
                   transition={{ duration: 0.25 }}
                 >
                   Qualcuno ha preparato qualcosa per te
@@ -176,9 +178,8 @@ export function RecipientView({ token }: { token: string }) {
 
                 <motion.div
                   className="my-8 flex justify-center"
-                  animate={{ scale: String(phase) === "zoom" ? 5 : 1, opacity: String(phase) === "zoom" ? 0 : 1 }}
+                  animate={{ scale: phase === "zoom" ? 5 : 1, opacity: phase === "zoom" ? 0 : 1 }}
                   transition={{ duration: 0.85, ease: "easeOut", opacity: { duration: 0.85, ease: "easeIn" } }}
-                  onAnimationComplete={() => {}}
                   style={{ transformOrigin: "center center", willChange: "transform, opacity" }}
                 >
                   <div className="relative w-72">
@@ -204,7 +205,7 @@ export function RecipientView({ token }: { token: string }) {
                   </div>
                 </motion.div>
 
-                <motion.div animate={{ opacity: String(phase) === "cover" ? 1 : 0 }} transition={{ duration: 0.25 }}>
+                <motion.div animate={{ opacity: phase === "cover" ? 1 : 0 }} transition={{ duration: 0.25 }}>
                   <p className="font-display text-2xl font-semibold text-[#fbf5eb]">
                     Per <span className="ml-4 inline-block font-script text-5xl font-bold align-baseline tracking-normal">{data.calendar.recipientName}</span>
                   </p>

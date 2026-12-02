@@ -41,6 +41,8 @@ export async function GET(request: Request, { params }: Context) {
       year: calendar.year,
     };
 
+    // The summary is intentionally media-free: it lets the recipient see the
+    // cover while the heavier content and signed media URLs load in parallel.
     if (new URL(request.url).searchParams.get("summary") === "1") {
       return NextResponse.json({
         calendar: calendarMeta,

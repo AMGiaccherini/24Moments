@@ -15,6 +15,8 @@ export function encryptToken(plain: string): string {
   const cipher = createCipheriv(ALGORITHM, encryptionKey(), iv);
   const encrypted = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
   const tag = cipher.getAuthTag();
+  // Store IV, authentication tag, and ciphertext together so each token can
+  // be decrypted independently without ever storing the plaintext.
   return [
     iv.toString("base64url"),
     tag.toString("base64url"),
