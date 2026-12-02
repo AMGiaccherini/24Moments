@@ -1,72 +1,72 @@
 # 24Moments
 
-> **Avviso importante:** questo progetto è stato realizzato completamente tramite
-> **vibe coding** ed è una copia non ufficiale del sito
+> **Important notice:** this project was created entirely through
+> **vibe coding** and is an unofficial copy of
 > [tuadviento.com](https://tuadviento.com/).
 >
-> Non è il progetto originale, non è affiliato al sito originale e non dovrebbe
-> essere utilizzato al posto di esso. Per usare il servizio ufficiale, visita
-> direttamente **[tuadviento.com](https://tuadviento.com/)**.
+> It is not the original project, is not affiliated with the original website,
+> and should not be used instead of it. To use the official service, visit
+> **[tuadviento.com](https://tuadviento.com/)** directly.
 
-## Un calendario dell'Avvento digitale, personale e condivisibile
+## A personal, shareable digital Advent calendar
 
-24Moments trasforma il calendario dell'Avvento in una sorpresa digitale:
-24 porticine da aprire giorno dopo giorno, ognuna personalizzabile con parole,
-fotografie, audio, video, link e buoni regalo.
+24Moments turns an Advent calendar into a digital surprise:
+24 doors to open day by day, each one customizable with messages, photos,
+audio, videos, links, and gift vouchers.
 
-L'idea è semplice: chi crea il calendario prepara piccoli momenti personali,
-mentre chi lo riceve scopre una sorpresa alla volta, direttamente dal telefono.
-L'esperienza è pensata per essere romantica, immediata e condivisibile tramite un
-semplice link.
+The idea is simple: the creator prepares small personal moments, while the
+recipient discovers one surprise at a time directly from their phone. The
+experience is designed to be romantic, immediate, and easy to share through a
+single link.
 
-## Funzionalità
+## Features
 
-- Calendario a mosaico con 24 porticine e apertura giornaliera.
-- Copertine animate con busta, regalo o porta.
-- Editor privato per personalizzare ogni giorno.
-- Testi, fotografie, registrazioni audio, video e link personalizzati.
-- Buoni regalo con titolo, codice, nota e validità mostrata nella cartolina.
-- Anteprima completa prima di condividere il calendario.
-- Link separati per editor e destinataria.
-- Token stabili per mantenere validi i link tra dispositivi diversi.
-- Layout responsive pensato anche per telefoni Android.
-- Salvataggio manuale dei contenuti testuali e caricamento automatico dei media.
-- Indicatore visivo sui giorni che contengono già una sorpresa.
+- Mosaic calendar with 24 doors and daily opening.
+- Animated envelope, gift, and door covers.
+- Private editor for customizing every day.
+- Custom messages, photos, audio recordings, videos, and links.
+- Gift vouchers with title, code, note, and validity information.
+- Full preview before sharing the calendar.
+- Separate editor and recipient links.
+- Stable tokens that keep links valid across different devices.
+- Responsive layout designed for mobile phones, including Android devices.
+- Manual saving for text content and automatic media uploads.
+- Visual indicator for days that already contain a surprise.
 
-## Come funziona
+## How it works
 
-1. Il creatore inserisce il nome della destinataria, il proprio nome e l'email.
-2. L'app crea un calendario e genera un link editor privato e un link destinataria.
-3. Dal pannello editor vengono riempite le 24 porticine.
-4. La destinataria apre il proprio link e scopre una porta alla volta.
-5. I contenuti già preparati vengono mostrati in una cartolina ottimizzata per
-   testo, immagini, audio, video, link e buoni.
+1. The creator enters the recipient's name, their own name, and an email address.
+2. The app creates a calendar and generates a private editor link and a recipient link.
+3. The 24 doors are filled from the editor panel.
+4. The recipient opens their link and discovers one door at a time.
+5. Prepared content is displayed in a card optimized for messages, images,
+   audio, video, links, and gift vouchers.
 
-## Architettura tecnica
+## Technical architecture
 
-- **Next.js App Router** con route server e componenti React client.
-- **TypeScript** per componenti, API e modelli dei dati.
-- **Supabase** per database PostgreSQL e storage dei media.
-- **Framer Motion** e SVG per le animazioni della copertina e dell'interfaccia.
-- Token casuali con hash SHA-256 per la ricerca e cifratura AES-256-GCM
-  dei token salvati nel database.
-- Route API server-side per impedire l'esposizione della service role key.
-- URL firmati temporanei per proteggere fotografie, audio e video.
-- Rate limiting in memoria sulle API di creazione e recupero.
+- **Next.js App Router** with server routes and React client components.
+- **TypeScript** for components, APIs, and data models.
+- **Supabase** for the PostgreSQL database and media storage.
+- **Framer Motion** and SVG for cover and interface animations.
+- Random tokens with SHA-256 hashes for lookup and AES-256-GCM encryption
+  for tokens stored in the database.
+- Server-side API routes to prevent exposing the service role key.
+- Temporary signed URLs to protect photos, audio, and videos.
+- In-memory rate limiting on calendar creation and recovery APIs.
 
-I dati dei calendari vengono identificati tramite token, mentre i contenuti
-vengono caricati dal database associato al calendario corretto. I media non sono
-pubblici: l'app genera URL firmati solo quando servono.
+Calendars are identified through tokens, while their content is loaded from the
+database record associated with the correct calendar. Media files are not
+public: the app generates signed URLs only when needed.
 
-## Configurazione locale
+## Local setup
 
-Installare le dipendenze:
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-Configurare le variabili d'ambiente nel file locale `.env.local`:
+Configure the environment variables in a local `.env.local` file:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=
@@ -75,38 +75,36 @@ SUPABASE_SERVICE_ROLE_KEY=
 TOKEN_ENCRYPTION_KEY=
 ```
 
-`TOKEN_ENCRYPTION_KEY` deve essere una chiave esadecimale casuale di 32 byte
-(64 caratteri) e non deve mai essere cambiata dopo la creazione dei calendari.
+`TOKEN_ENCRYPTION_KEY` must be a random 32-byte hexadecimal key
+(64 characters) and must never be changed after calendars have been created.
 
-Applicare lo schema presente in `supabase/schema.sql` al progetto Supabase,
-quindi avviare l'app:
+Apply `supabase/schema.sql` to the Supabase project, then start the app:
 
 ```bash
 npm run dev
 ```
 
-Per una verifica di produzione:
+For a production build check:
 
 ```bash
 npm run build
 npm run start
 ```
 
-## Deploy
+## Deployment
 
-Il progetto può essere distribuito su Vercel collegando il repository e
-configurando le stesse variabili d'ambiente usate localmente. Prima del deploy
-è necessario applicare lo schema Supabase e mantenere segreta la
-`SUPABASE_SERVICE_ROLE_KEY`.
+The project can be deployed to Vercel by connecting the repository and
+configuring the same environment variables used locally. Apply the Supabase
+schema before deployment and keep `SUPABASE_SERVICE_ROLE_KEY` secret.
 
-## Progetto originale e trasparenza
+## Original project and transparency
 
-Questo repository è un progetto sperimentale, non ufficiale e non autorizzato.
-È stato pubblicato per trasparenza e per documentare un'implementazione
-realizzata completamente tramite vibe coding.
+This repository is an unofficial and unauthorized experimental project. It is
+published transparently to document an implementation created entirely through
+vibe coding.
 
-Il progetto originale è:
+The original project is:
 
 **[https://tuadviento.com/](https://tuadviento.com/)**
 
-Per creare e condividere calendari reali, utilizzare il sito originale.
+For creating and sharing real calendars, use the original website.
