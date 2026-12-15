@@ -43,10 +43,10 @@ describe("contenuti", () => {
     expect(empty.ok && empty.value === null).toBe(true);
   });
 
-  it("accepts only http(s) links with an optional label", () => {
+  it("accepts only http(s) links and ignores labels", () => {
     expect(validateLink({ url: "https://example.it", label: "Sorpresa" })).toEqual({
       ok: true,
-      value: { url: "https://example.it", label: "Sorpresa" },
+      value: { url: "https://example.it" },
     });
     const empty = validateLink({ url: "" });
     expect(empty.ok && empty.value === null).toBe(true);

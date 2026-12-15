@@ -61,10 +61,10 @@ export function DayContentModal({ day, recipientName, content, onClose }: Props)
           <div className="rounded-2xl border border-[#e5cdbf] bg-[#fffdf8] p-6 text-center relative overflow-hidden">
             <div className="absolute inset-0 bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2220%22 height=%2220%22><path d=%22M0 19.5h20v-2H0zM0 13.5h20v-2H0zM0 7.5h20v-2H0zM0 1.5h20v-2H0z%22 fill=%22%23d8b98d/%22 fill-opacity=%220.35%22/></svg>')] opacity-60 pointer-events-none" />
             <Heart className="mx-auto h-6 w-6 fill-[#d99a9b] text-[#d99a9b]" />
-            <p className="mt-4 text-lg leading-8 text-[#542333]">{content.message || content.text || (content.link?.label || "Apri")}</p>
+            <p className="mt-4 text-lg leading-8 text-[#542333]">{content.message || content.text || "Apri"}</p>
             {content.link && (
               <a href={content.link.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block btn-primary">
-                {content.link.label || "Apri"} <ExternalLink className="h-4 w-4" />
+                Apri <ExternalLink className="h-4 w-4" />
               </a>
             )}
           </div>
@@ -118,7 +118,7 @@ export function DayContentModal({ day, recipientName, content, onClose }: Props)
             )}
             {content.link && (
               <a href={content.link.url} target="_blank" rel="noopener noreferrer" className="inline-block btn-primary">
-                {content.link.label || "Apri"} <ExternalLink className="h-4 w-4" />
+                Apri <ExternalLink className="h-4 w-4" />
               </a>
             )}
             {content.audio && (

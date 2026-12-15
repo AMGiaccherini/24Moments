@@ -12,7 +12,6 @@ export interface Gift {
 
 export interface LinkData {
   url: string;
-  label?: string;
 }
 
 export interface MediaItem {

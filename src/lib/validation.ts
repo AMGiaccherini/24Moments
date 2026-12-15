@@ -120,8 +120,6 @@ export function validateLink(value: unknown): Result<LinkData | null> {
   if (typeof value !== "object" || Array.isArray(value))
     return { ok: false, error: "Link non valido" };
   const record = value as Record<string, unknown>;
-  const label = optionalString(record, "label", 80);
-  if (!label.ok) return label;
   const rawUrl = record.url;
   if (rawUrl === undefined || rawUrl === null || rawUrl === "") return { ok: true, value: null };
   if (typeof rawUrl !== "string")
@@ -135,7 +133,7 @@ export function validateLink(value: unknown): Result<LinkData | null> {
   } catch {
     return { ok: false, error: "URL non valido" };
   }
-  return { ok: true, value: { url, label: label.value } };
+  return { ok: true, value: { url } };
 }
 
 export function validateMediaRequest(

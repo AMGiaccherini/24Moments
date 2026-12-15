@@ -204,10 +204,7 @@ export function DayEditor({
 }: Props) {
   const [text, setText] = useState(initial.text ?? "");
   const [gift, setGift] = useState({ title: initial.gift?.title ?? "" });
-  const [link, setLink] = useState({
-    url: initial.link?.url ?? "",
-    label: initial.link?.label ?? "",
-  });
+  const [link, setLink] = useState({ url: initial.link?.url ?? "" });
   const [media, setMedia] = useState<MediaItem[]>(initial.media);
   const [openSections, setOpenSections] = useState<Record<ExtraSection, boolean>>(() => ({
     photo: initial.media.some((item) => item.kind === "photo"),
@@ -547,7 +544,6 @@ export function DayEditor({
           <Section id="editor-link" title="Link" hint="Massimo 1" status={saveStatus} error={saveError}>
             <div className="grid gap-3">
               <input className="input-soft" value={link.url} maxLength={500} placeholder="https://…" onChange={(event) => setLink((value) => ({ ...value, url: event.target.value }))} />
-              <input className="input-soft" value={link.label} maxLength={80} placeholder="Apri" onChange={(event) => setLink((value) => ({ ...value, label: event.target.value }))} />
             </div>
           </Section>
           )}

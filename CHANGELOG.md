@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1 — 2026-12-15
+
+### Changed
+
+- Link buttons in door letters always read “Apri”, with the existing external-link icon.
+
+### Removed
+
+- Removed the optional label field for URL links in the day editor.
+
 ## 1.1.0 — 2026-12-02
 
 ### Added
